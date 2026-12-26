@@ -15,6 +15,11 @@
 # Usage: bash test/codex-fixtures/run-all.sh
 set -uo pipefail
 
+# Nothing from the caller's shell may steer the collector: with
+# CLAUDE_CONFIG_DIR set, the Claude half would read that real config.
+unset CLAUDE_CONFIG_DIR USAGE_API_TTL CODEX_USAGE_TTL
+unset "${!USAGE_METER_@}" "${!CLAUDE_METER_@}"
+
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 COLLECTOR="$REPO/bin/usage-meter-stats"

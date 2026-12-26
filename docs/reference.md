@@ -24,13 +24,17 @@ Claude configuration directories are considered in this order:
 USAGE_METER_CONFIG_DIRS="work=$HOME/.claude-work:personal=$HOME/.claude"
 ```
 
-The collector keeps its cache in `~/.cache/usage-meter` by default. Set `USAGE_METER_CACHE_DIR` to use a different location. Cache files can include account email, quota values, reset times, timestamps, and local usage history; they do not contain OAuth tokens. The collector creates its cache directory with mode `0700` and sensitive cache files with mode `0600`.
+The collector keeps its cache in `~/.cache/usage-meter` by default. Set `USAGE_METER_CACHE_DIR` to use a different location. Cache files can include account email, quota values, reset times, timestamps, and local usage history; they do not contain OAuth tokens. Files holding account data or history have mode `0600`, and a default cache directory created by the installer or collector has mode `0700`.
+
+The history graph in the app always reads `~/.cache/usage-meter`, so it stays empty if the collector is pointed elsewhere.
 
 ## Freshness and rate limits
 
 The app asks the collector to refresh every 30 seconds. The collector avoids calling upstream on every poll: it uses a shorter TTL while the related CLI is active, a longer TTL while idle, and a backoff period after an error. Cached data is shown with its age and source. A stale reading is visibly distinct from a fresh one.
 
 `USAGE_API_TTL` overrides the Claude usage TTL. `CODEX_USAGE_TTL` overrides the Codex TTL. `USAGE_METER_CODEX=0` omits Codex; `USAGE_METER_AGY=0` omits Antigravity.
+
+The installed app is started by launchd and does not inherit variables set in your shell. Variables apply when you run the collector yourself, or when you add them under `EnvironmentVariables` in the launch agent.
 
 ## Antigravity setup
 
@@ -97,6 +101,7 @@ Tool objects may also contain `email`, `plan`, `details`, `fetch_err`, and `retr
 | `USAGE_METER_CONFIG_DIRS` | Replaces Claude configuration discovery with labelled or unlabelled paths. |
 | `CLAUDE_CONFIG_DIR` | Adds Claude Code's selected configuration directory. |
 | `USAGE_METER_CACHE_DIR` | Changes the collector cache location. |
+| `USAGE_METER_STATS` | Read by the app: path to the collector, checked before the usual bin directories. |
 | `USAGE_API_TTL`, `CODEX_USAGE_TTL` | Override Claude and Codex refresh TTLs. |
 | `CODEX_HOME`, `GEMINI_HOME` | Change the local state locations used by Codex and agy. |
 | `USAGE_METER_CODEX`, `USAGE_METER_CODEX_MODELS`, `USAGE_METER_AGY` | Set to `0` to omit the associated optional output. |

@@ -555,7 +555,7 @@ def append_history(label, limits):
             if unchanged and int(NOW) - int(last[0]) < HISTORY_MIN_INTERVAL:
                 return
         rows.append(row)
-        HISTORY.write_text("\n".join(rows[-HISTORY_MAX_ROWS:]) + "\n")
+        write_private(HISTORY, "\n".join(rows[-HISTORY_MAX_ROWS:]) + "\n")
     except Exception:
         pass
 

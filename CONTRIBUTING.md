@@ -4,6 +4,8 @@ Thanks for helping improve Usage Meter.
 
 ## Before you start
 
+The [code of conduct](CODE_OF_CONDUCT.md) applies to issues and pull requests.
+
 Open an issue for a substantial feature or behavior change so the approach can be discussed early. Keep pull requests focused and explain the user-visible behavior they change.
 
 Do not include account emails, OAuth tokens, Keychain output, cache contents, screenshots of real usage, or personal machine paths in issues, commits, fixtures, or pull requests. Use the existing synthetic fixtures and deterministic preview commands instead.
@@ -16,7 +18,7 @@ Requirements are macOS and the Xcode Command Line Tools. Build into a scratch di
 APP_DIR=/tmp/usage-meter-dev bash build.sh --force
 ```
 
-Install ShellCheck and ripgrep (`brew install shellcheck ripgrep`), then run the relevant checks before opening a pull request:
+Install ShellCheck and ripgrep (`brew install shellcheck ripgrep`; the tests also need `jq`, which recent macOS includes), then run the relevant checks before opening a pull request:
 
 ```sh
 bash test/codex-fixtures/run-all.sh

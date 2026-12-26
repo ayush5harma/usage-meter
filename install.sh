@@ -135,7 +135,8 @@ purge_cache() {
   # ONLY file in here, and an ownership list without it would refuse to purge a
   # directory this app alone created.
   for name in usage-api.json usage-history.csv usage-api.backoff \
-              codex-usage.json codex-usage.backoff usage-meter.launchd.log; do
+              codex-usage.json codex-usage.backoff agy-quota.json \
+              usage-meter.launchd.log; do
     [ -e "$CACHE_DIR/$name" ] && owns=1
   done
   if [ "$owns" -eq 0 ]; then
@@ -156,6 +157,11 @@ uninstall() {
   done
   if [ -d "$BUNDLE" ]; then
     rm -rf "$BUNDLE" && say "removed $BUNDLE"
+  fi
+  # build.sh leaves "Claude Meter.app" as an alias for this bundle. A real
+  # directory of that name is the old app and stays (--uninstall-legacy).
+  if [ -L "$LEGACY_APP" ] && [ "$(readlink "$LEGACY_APP")" = "${APP_NAME}.app" ]; then
+    rm -f "$LEGACY_APP" && say "removed $LEGACY_APP"
   fi
   if [ "$PURGE" -eq 1 ]; then
     purge_cache
@@ -197,6 +203,9 @@ esac
 # The log directory must exist before bootstrap: launchd refuses a job whose
 # StandardErrorPath cannot be opened.
 mkdir -p "$CACHE_DIR" "$(dirname "$PLIST")" || exit 1
+# The default cache holds the account email and usage history, so it is private.
+# A directory named by USAGE_METER_CACHE_DIR is left as its owner made it.
+if [ "$CACHE_DIR" = "$HOME/.cache/usage-meter" ]; then chmod 700 "$CACHE_DIR" || exit 1; fi
 # A plist this script did not write belongs to something else: a nix-darwin
 # switch writes agents into ~/Library/LaunchAgents as read-only files (mode
 # 444; measured 2026-09-13 on a flake-managed Mac), home-manager links them
