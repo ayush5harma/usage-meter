@@ -197,6 +197,9 @@ esac
 # The log directory must exist before bootstrap: launchd refuses a job whose
 # StandardErrorPath cannot be opened.
 mkdir -p "$CACHE_DIR" "$(dirname "$PLIST")" || exit 1
+# The default cache holds the account email and usage history, so it is private.
+# A directory named by USAGE_METER_CACHE_DIR is left as its owner made it.
+if [ "$CACHE_DIR" = "$HOME/.cache/usage-meter" ]; then chmod 700 "$CACHE_DIR" || exit 1; fi
 # A plist this script did not write belongs to something else: a nix-darwin
 # switch writes agents into ~/Library/LaunchAgents as read-only files (mode
 # 444; measured 2026-09-13 on a flake-managed Mac), home-manager links them
