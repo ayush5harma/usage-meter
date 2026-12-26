@@ -135,7 +135,8 @@ purge_cache() {
   # ONLY file in here, and an ownership list without it would refuse to purge a
   # directory this app alone created.
   for name in usage-api.json usage-history.csv usage-api.backoff \
-              codex-usage.json codex-usage.backoff usage-meter.launchd.log; do
+              codex-usage.json codex-usage.backoff agy-quota.json \
+              usage-meter.launchd.log; do
     [ -e "$CACHE_DIR/$name" ] && owns=1
   done
   if [ "$owns" -eq 0 ]; then
@@ -156,6 +157,11 @@ uninstall() {
   done
   if [ -d "$BUNDLE" ]; then
     rm -rf "$BUNDLE" && say "removed $BUNDLE"
+  fi
+  # build.sh leaves "Claude Meter.app" as an alias for this bundle. A real
+  # directory of that name is the old app and stays (--uninstall-legacy).
+  if [ -L "$LEGACY_APP" ] && [ "$(readlink "$LEGACY_APP")" = "${APP_NAME}.app" ]; then
+    rm -f "$LEGACY_APP" && say "removed $LEGACY_APP"
   fi
   if [ "$PURGE" -eq 1 ]; then
     purge_cache
