@@ -33,8 +33,8 @@ provider's stale reading.
 | Side gutter | 16 pt |
 | Window row | 28 pt tall, 12 pt bar |
 | Single-window block | 56 pt tall, 14 pt bar |
-| Percentage column | 46 pt, right-aligned |
-| Countdown column | 58 pt, right-aligned |
+| Percentage column | 40 pt, right-aligned |
+| Countdown column | 52 pt, right-aligned |
 | Label column | the section's own widest label, clamped 60–120 pt |
 | Gap above an identity line | 6 pt (a separator carries the rest) |
 | Gap below the last row of a section | 6 pt |
@@ -77,9 +77,8 @@ furniture. Menu **text** keeps the stock system label colours, because those
 rows are standard UI.
 
 **The alarm is carried by marks, not by hue.** A hot window changes the bar's
-colour *and* prints its percentage in that colour *and*, when it is the worst
-thing on the machine, takes over the menu-bar number with its own label. The
-health dot is a different shape from everything else in the glyph, so "the
+colour *and* prints its percentage in that colour in the dropdown. The
+health mark is a different shape from everything else in the glyph, so "the
 meter is sick" can never be mistaken for "a limit is hot". Colour names the
 alarm; it is never the only thing carrying it.
 
