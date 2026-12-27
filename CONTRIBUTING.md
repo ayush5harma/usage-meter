@@ -29,6 +29,7 @@ for script in build.sh install.sh uninstall.sh bin/usage-meter-stats \
   bash -n "$script"
   shellcheck -S warning -x "$script"
 done
+bash test/idle-cpu/run-all.sh   # launches a scratch copy for about 20 seconds
 ```
 
 The fixture suites must remain offline and account-free. When a visual change affects the menu-bar gauges, regenerate and inspect the deterministic previews described in [docs/reference.md](docs/reference.md#preview-assets).

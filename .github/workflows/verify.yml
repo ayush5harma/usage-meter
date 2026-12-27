@@ -26,12 +26,16 @@ jobs:
         run: |
           for script in build.sh install.sh uninstall.sh bin/usage-meter-stats \
             test/codex-fixtures/run-all.sh test/agy-statusline/run-all.sh \
-            test/uninstall/run-all.sh; do
+            test/uninstall/run-all.sh test/idle-cpu/run-all.sh; do
             bash -n "$script"
             shellcheck -S warning -x "$script"
           done
       - name: Build a scratch app
         run: APP_DIR="$RUNNER_TEMP/usage-meter" bash build.sh --force
+      # 77 means the runner gave the app no window server to draw in; the
+      # check then proved nothing, which is not a failure of the code.
+      - name: Check the idle app costs no processor
+        run: bash test/idle-cpu/run-all.sh || [ "$?" -eq 77 ]
       - name: Render sample UI without accounts
         run: >-
           "$RUNNER_TEMP/usage-meter/Usage Meter.app/Contents/MacOS/UsageMeter"
