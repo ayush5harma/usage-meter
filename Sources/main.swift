@@ -576,7 +576,7 @@ func providerGaugeGlyph(_ providers: [ProviderGauge], collectorSick: Bool) -> NS
     // (2026-10-26, macOS 27 dark mode). A drawing handler runs when the status
     // button draws, under the button's own effectiveAppearance -- the menu
     // bar's -- so labelColor is light on a dark bar and dark on a light one.
-    return NSImage(size: NSSize(width: width, height: menuBarHeight), flipped: false) { _ in
+    let image = NSImage(size: NSSize(width: width, height: menuBarHeight), flipped: false) { _ in
         NSGraphicsContext.current?.shouldAntialias = true
         // Keep the name and its bar as one centred unit. A notched Mac can report
         // a 37 pt status bar; pinning the name to its top and the bar to y=3.5
@@ -625,6 +625,12 @@ func providerGaugeGlyph(_ providers: [ProviderGauge], collectorSick: Bool) -> NS
         }
         return true
     }
+    // The handler must run for every appearance the button is drawn under: a
+    // rendering kept from a light bar would be wrong on a dark one. Nothing
+    // else refreshes the glyph on an appearance change (see the note where
+    // the status item is made), so AppKit may keep none.
+    image.cacheMode = .never
+    return image
 }
 
 // A deterministic rendering path for design review. It draws the exact live
@@ -900,7 +906,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var lastGoodCollection: Date?   // when the collector last returned parseable JSON
     private var failStreak = 0
     private var collecting = false
-    private var appearanceObservation: NSKeyValueObservation?
 
     // Where the collector may live, in order. The environment wins so a checkout
     // can be tested without installing, then the two usual bin directories.
@@ -991,12 +996,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             ], collectorSick: false)
             button.toolTip = "Quota used — collecting readings"
             button.setAccessibilityLabel("Quota used — collecting readings")
-            // A fresh image when the menu bar flips light/dark (or goes grey
-            // under Reduce Transparency), so no cached rendering of the glyph
-            // outlives the appearance it was drawn for.
-            appearanceObservation = button.observe(\.effectiveAppearance) { [weak self] _, _ in
-                DispatchQueue.main.async { self?.render() }
-            }
+            // NO observer on the button's effectiveAppearance. One was here to
+            // set a fresh image when the menu bar flips light or dark, and it
+            // looped: setting the image makes the status item redraw its
+            // copies, AppKit sets the appearance again while it draws them,
+            // the observer fires, render() sets another image. Measured
+            // 2026-12-28 on macOS 27.4 with one display: a build with the
+            // observer used 14.7 s of processor in 15 s from launch (the
+            // installed copy had used a full core for three days), and a
+            // sample showed render() under the observer under
+            // -[NSStatusItem _updateReplicantsUnlessMenuIsTracking:]. The
+            // glyph does not need it: its drawing handler runs under the
+            // appearance of whatever draws it, and cacheMode .never stops
+            // AppKit keeping a rendering from another appearance.
         }
         refresh()
 
