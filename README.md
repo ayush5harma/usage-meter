@@ -66,6 +66,8 @@ bash uninstall.sh
 bash uninstall.sh --purge # also removes the local usage cache and history
 ```
 
+If another tool manages the LaunchAgent (its plist is a link or read-only), the script says so and changes nothing.
+
 An Antigravity bridge and `agy` setting that you added by hand stay in place.
 
 ## What it reads and sends
