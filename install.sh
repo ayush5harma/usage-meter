@@ -146,7 +146,29 @@ purge_cache() {
   rm -rf "$CACHE_DIR" && say "removed $CACHE_DIR"
 }
 
+# A plist this script did not write belongs to something else: a nix-darwin
+# switch writes agents into ~/Library/LaunchAgents as read-only files (mode
+# 444; measured 2026-09-13 on a flake-managed Mac), home-manager links them
+# from the read-only Nix store. Writing over either fails as "Permission
+# denied" after the build and, made writable, would silently take the agent
+# away from its owner. This script's own plists are 644. Say so and stop;
+# that Mac gets the app from its flake.
+#
+# 2026-12-27: --uninstall asks too. `rm -f` removes a link or a read-only file
+# without complaint, so it used to unload the other tool's agent and delete its
+# plist, collector and app, all of which that tool's next run put back.
+stop_if_managed_elsewhere() {
+  if [ -e "$PLIST" ] || [ -L "$PLIST" ]; then
+    if [ -L "$PLIST" ] || [ ! -w "$PLIST" ]; then
+      say "$PLIST is read-only or a symlink, so another tool manages this agent (a Nix flake?);"
+      say "not touching it. $1"
+      exit 1
+    fi
+  fi
+}
+
 uninstall() {
+  stop_if_managed_elsewhere "Remove Usage Meter from that tool instead."
   unload_agent
   say "agent $AGENT_LABEL unloaded"
   # Say "removed" only about something that was there: `rm -f` succeeds on a
@@ -206,18 +228,7 @@ mkdir -p "$CACHE_DIR" "$(dirname "$PLIST")" || exit 1
 # The default cache holds the account email and usage history, so it is private.
 # A directory named by USAGE_METER_CACHE_DIR is left as its owner made it.
 if [ "$CACHE_DIR" = "$HOME/.cache/usage-meter" ]; then chmod 700 "$CACHE_DIR" || exit 1; fi
-# A plist this script did not write belongs to something else: a nix-darwin
-# switch writes agents into ~/Library/LaunchAgents as read-only files (mode
-# 444; measured 2026-09-13 on a flake-managed Mac), home-manager links them
-# from the read-only Nix store. Writing over either fails as "Permission
-# denied" after the build and, made writable, would silently take the agent
-# away from its owner. This script's own plists are 644. Say so and stop;
-# that Mac gets the app from its flake.
-if [ -e "$PLIST" ] && { [ -L "$PLIST" ] || [ ! -w "$PLIST" ]; }; then
-  say "$PLIST is read-only or a symlink, so another tool manages this agent (a Nix flake?);"
-  say "not touching it. Uninstall that first, or leave Usage Meter to it."
-  exit 1
-fi
+stop_if_managed_elsewhere "Uninstall that first, or leave Usage Meter to it."
 sed -e "s|__LABEL__|$AGENT_LABEL|g" \
     -e "s|__APP__|$APP_BIN|g" \
     -e "s|__LOG__|$LOG|g" \
